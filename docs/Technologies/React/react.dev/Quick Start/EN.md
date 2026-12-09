@@ -20,7 +20,7 @@ React apps are made out of *components*. A component is a piece of the UI (user 
 
 React components are JavaScript functions that return markup:
 
-```js
+```jsx
 function MyButton() {
   return (
     <button>I'm a button</button>
@@ -30,7 +30,7 @@ function MyButton() {
 
 Now that you've declared `MyButton`, you can nest it into another component:
 
-```js {5}
+```jsx
 export default function MyApp() {
   return (
     <div>
@@ -129,7 +129,7 @@ return (
 ```
 
 You can put more complex expressions inside the JSX curly braces too, for example, [string concatenation](https://javascript.info/operators#string-concatenation-with-binary):
-
+```jsx
 const user = {
   name: 'Hedy Lamarr',
   imageUrl: 'https://react.dev/images/docs/scientists/yXOvdOSs.jpg',
@@ -171,7 +171,7 @@ In the above example, `style={{}}` is not a special syntax, but a regular `{}` o
 
 In React, there is no special syntax for writing conditions. Instead, you'll use the same techniques as you use when writing regular JavaScript code. For example, you can use an [`if`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/if...else) statement to conditionally include JSX:
 
-```js
+```jsx
 let content;
 if (isLoggedIn) {
   content = <AdminPanel />;
@@ -187,7 +187,7 @@ return (
 
 If you prefer more compact code, you can use the [conditional `?` operator.](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Conditional_Operator) Unlike `if`, it works inside JSX:
 
-```js
+```jsx
 <div>
   {isLoggedIn ? (
     <AdminPanel />
@@ -199,7 +199,7 @@ If you prefer more compact code, you can use the [conditional `?` operator.](htt
 
 When you don't need the `else` branch, you can also use a shorter [logical `&&` syntax](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Logical_AND#short-circuit_evaluation):
 
-```js
+```jsx
 <div>
   {isLoggedIn && <AdminPanel />}
 </div>
@@ -223,7 +223,7 @@ const products = [
 
 Inside your component, use the `map()` function to transform an array of products into an array of `<li>` items:
 
-```js
+```jsx
 const listItems = products.map(product =>
   <li key={product.id}>
     {product.title}
@@ -238,7 +238,7 @@ return (
 Notice how `<li>` has a `key` attribute. For each item in a list, you should pass a string or a number that uniquely identifies that item among its siblings. Usually, a key should be coming from your data, such as a database ID. React uses your keys to know what happened if you later insert, delete, or reorder the items.
 
 
-```js
+```jsx
 const products = [
   { title: 'Cabbage', isFruit: false, id: 1 },
   { title: 'Garlic', isFruit: false, id: 2 },
@@ -268,7 +268,7 @@ export default function ShoppingList() {
 
 You can respond to events by declaring *event handler* functions inside your components:
 
-```js {2-4,7}
+```jsx
 function MyButton() {
   function handleClick() {
     alert('You clicked me!');
@@ -306,7 +306,7 @@ You’ll get two things from `useState`: the current state (`count`), and the fu
 
 The first time the button is displayed, `count` will be `0` because you passed `0` to `useState()`. When you want to change state, call `setCount()` and pass the new value to it. Clicking this button will increment the counter:
 
-```js {5}
+```jsx
 function MyButton() {
   const [count, setCount] = useState(0);
 
@@ -327,7 +327,7 @@ Calling `setCount` tells React to call your component function again. This is ca
 If you render the same component multiple times, each will get its own state. Click each button separately:
 
 
-```js
+```jsx
 import { useState } from 'react';
 
 export default function MyApp() {
@@ -373,21 +373,21 @@ Hooks are more restrictive than other functions. You can only call Hooks *at the
 
 In the previous example, each `MyButton` had its own independent `count`, and when each button was clicked, only the `count` for the button clicked changed:
 
-<DiagramGroup>
+```mermaid
+flowchart TD
+    App["MyApp"] --> B1["MyButton<br/>count: 0"]
+    App --> B2["MyButton<br/>count: 0"]
+```
+*Initially, each `MyButton`'s `count` state is `0`*
 
-<Diagram name="sharing_data_child" height={367} width={407} alt="Diagram showing a tree of three components, one parent labeled MyApp and two children labeled MyButton. Both MyButton components contain a count with value zero.">
+```mermaid
+flowchart TD
+    App["MyApp"] --> B1["MyButton<br/>count: 1"]
+    App --> B2["MyButton<br/>count: 0"]
 
-Initially, each `MyButton`'s `count` state is `0`
-
-</Diagram>
-
-<Diagram name="sharing_data_child_clicked" height={367} width={407} alt="The same diagram as the previous, with the count of the first child MyButton component highlighted indicating a click with the count value incremented to one. The second MyButton component still contains value zero." >
-
-The first `MyButton` updates its `count` to `1`
-
-</Diagram>
-
-</DiagramGroup>
+    style B1 fill:#fff3cd,stroke:#f59e0b,stroke-width:2px,color:#000
+```
+*The first `MyButton` updates its `count` to `1`*
 
 However, often you'll need components to *share data and always update together*.
 
@@ -395,15 +395,24 @@ To make both `MyButton` components display the same `count` and update together,
 
 In this example, it is `MyApp`:
 
-<DiagramGroup>
+```mermaid
+flowchart TD
+    App["MyApp<br/>count: 0"] -- "count: 0" --> B1["MyButton<br/>count: 0"]
+    App -- "count: 0" --> B2["MyButton<br/>count: 0"]
+```
+*Initially, `MyApp`'s `count` state is `0` and is passed down to both children*
 
-<Diagram name="sharing_data_parent" height={385} width={410} alt="Diagram showing a tree of three components, one parent labeled MyApp and two children labeled MyButton. MyApp contains a count value of zero which is passed down to both of the MyButton components, which also show value zero." >
+```mermaid
+flowchart TD
+    App["MyApp<br/>count: 1"] -- "count: 1" --> B1["MyButton<br/>count: 1"]
+    App -- "count: 1" --> B2["MyButton<br/>count: 1"]
 
-Initially, `MyApp`'s `count` state is `0` and is passed down to both children
-
-</Diagram>
-
-<Diagram name="sharing_data_parent_clicked" height={385} width={410} alt="The same diagram as the previous, with the count of the parent MyApp component highlighted indicating a click with the value incremented to one. The flow to both of the children MyButton components is also highlighted, and the count value in each child is set to one indicating the value was passed down." >
+    style App fill:#fff3cd,stroke:#f59e0b,stroke-width:2px,color:#000
+    style B1 fill:#fff3cd,stroke:#f59e0b,stroke-width:2px,color:#000
+    style B2 fill:#fff3cd,stroke:#f59e0b,stroke-width:2px,color:#000
+    linkStyle 0,1 stroke:#f59e0b,stroke-width:2px
+```
+*On click, `MyApp` updates its `count` state to `1` and passes it down to both children*
 
 On click, `MyApp` updates its `count` state to `1` and passes it down to both children
 
