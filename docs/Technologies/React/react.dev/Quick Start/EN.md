@@ -2,7 +2,7 @@
 Link: https://react.dev/learn
 ---
 ---
-title: Quick Start
+Quick Start
 ---
 
 <Intro>
